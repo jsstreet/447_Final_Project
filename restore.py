@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 
 # open input video
-rawFootage = cv2.VideoCapture("raw_drone1.MOV")
+rawFootage = cv2.VideoCapture("clean_drone1.mp4")
 
 if not rawFootage.isOpened():
     raise IOError("Error: input vid won't open.")
