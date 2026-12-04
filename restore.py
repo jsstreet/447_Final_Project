@@ -51,9 +51,6 @@ Y_buffer = deque(maxlen=5)
 Cr_buffer = deque(maxlen=5)
 Cb_buffer = deque(maxlen=5)
 
-# histogram datd for equlaization later
-histo_eq = cv2.createCLAHE(clipLimit=1.2, tileGridSize=(8, 8))
-
 # loop through the video by frame
 while True:
     read, frame = rawFootage.read()  # ret = True if a frame was read, False at end of video
@@ -88,7 +85,7 @@ while True:
     Cr_median_spatial = cv2.medianBlur(Cr_buffer[2], 9)
     Cb_median_temporal = cv2.medianBlur(Cb_temp, 9)
     Cb_median_spatial = cv2.medianBlur(Cb_buffer[2], 9)
-    motion_mask = cv2.absdiff(Y_buffer[2], Y_temp) > 30 # if else bar to see is there is too mcuh motion for temporral avg
+    motion_mask = cv2.absdiff(Y_buffer[2], Y_temp) > 20 # if else bar to segment motion pixels from static pixels
     Y_median = np.where(motion_mask, Y_median_spatial, Y_median_temporal)
     Cr_median = np.where(motion_mask, Cr_median_spatial, Cr_median_temporal)
     Cb_median = np.where(motion_mask, Cb_median_spatial, Cb_median_temporal)
@@ -111,10 +108,12 @@ while True:
     Y_sharp = Y_upScale.astype(np.float64) - (1.5 * lap) # incease laplacian intensity ,1x not strng enough
     Y_final = np.clip(Y_sharp, 0, 255).astype(np.uint8)
 
-    #Y_final = histo_eq.apply(Y_final)
+    # improve stauration in color layers
+    Cr_boost = np.clip(128 + (Cr_upScale.astype(np.float32) - 128) * 1.4, 0, 255).astype(np.uint8)
+    Cb_boost = np.clip(128 + (Cb_upScale.astype(np.float32) - 128) * 1.4, 0, 255).astype(np.uint8)
 
     # merge split arrays back together and revert to BGR color model
-    merged = cv2.merge([Y_final, Cr_upScale, Cb_upScale])
+    merged = cv2.merge([Y_upScale, Cr_boost, Cb_boost])
     processed_frame = cv2.cvtColor(merged, cv2.COLOR_YCrCb2BGR)
 
     # ------------------------------------------------------------------------------------------
