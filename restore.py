@@ -1,6 +1,5 @@
 import cv2
 import numpy as np
-#from scipy.signal import wiener
 from collections import deque
 
 #decov method
@@ -47,9 +46,9 @@ out = cv2.VideoWriter("drone_output.mp4", fourCC, fps, (new_width*2, new_height)
 total_frames = int(rawFootage.get(cv2.CAP_PROP_FRAME_COUNT))
 frame_count = 0
 # temp avg buffersfor each matrix
-Y_buffer = deque(maxlen=5)
-Cr_buffer = deque(maxlen=5)
-Cb_buffer = deque(maxlen=5)
+Y_buffer = deque(maxlen=3)
+Cr_buffer = deque(maxlen=3)
+Cb_buffer = deque(maxlen=3)
 
 # loop through the video by frame
 while True:
@@ -90,6 +89,7 @@ while True:
     Cr_median = np.where(motion_mask, Cr_median_spatial, Cr_median_temporal)
     Cb_median = np.where(motion_mask, Cb_median_spatial, Cb_median_temporal)
     Y_float = Y_median.astype(np.float64)
+    
     Y_wiener = wiener_deconv(Y_float, sigma=1.0, K=0.15) # deconvolution
 
     Cr_blur = cv2.GaussianBlur(Cr_median, (9, 9), 0)
@@ -102,7 +102,6 @@ while True:
     Cb_upScale = cv2.resize(Cb_blur, (new_width, new_height), interpolation=cv2.INTER_CUBIC)
 
     # edge preservation, unsharp or laplacian
-    #laplacian
     Y_for_lap = cv2.GaussianBlur(Y_upScale, (0, 0), sigmaX=1.2) #heavy blur to reduce lap noise
     lap = cv2.Laplacian(Y_for_lap, cv2.CV_64F, ksize=3)
     Y_sharp = Y_upScale.astype(np.float64) - (1.5 * lap) # incease laplacian intensity ,1x not strng enough
