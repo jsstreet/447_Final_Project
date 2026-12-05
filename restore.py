@@ -112,7 +112,7 @@ while True:
     Cb_boost = np.clip(128 + (Cb_upScale.astype(np.float32) - 128) * 1.4, 0, 255).astype(np.uint8)
 
     # merge split arrays back together and revert to BGR color model
-    merged = cv2.merge([Y_upScale, Cr_boost, Cb_boost])
+    merged = cv2.merge([Y_final, Cr_boost, Cb_boost])
     processed_frame = cv2.cvtColor(merged, cv2.COLOR_YCrCb2BGR)
 
     # ------------------------------------------------------------------------------------------
