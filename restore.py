@@ -46,9 +46,9 @@ out = cv2.VideoWriter("drone_output.mp4", fourCC, fps, (new_width*2, new_height)
 total_frames = int(rawFootage.get(cv2.CAP_PROP_FRAME_COUNT))
 frame_count = 0
 # temp avg buffersfor each matrix
-Y_buffer = deque(maxlen=3)
-Cr_buffer = deque(maxlen=3)
-Cb_buffer = deque(maxlen=3)
+Y_buffer = deque(maxlen=5)
+Cr_buffer = deque(maxlen=5)
+Cb_buffer = deque(maxlen=5)
 
 # loop through the video by frame
 while True:
@@ -71,7 +71,7 @@ while True:
     Y_buffer.append(Y)
     Cr_buffer.append(Cr)
     Cb_buffer.append(Cb)
-    if len(Y_buffer) < 3:
+    if len(Y_buffer) < 5:
         continue
     Y_temp = np.median(Y_buffer, axis=0).astype(np.uint8)
     Cr_temp = np.median(Cr_buffer, axis=0).astype(np.uint8)
