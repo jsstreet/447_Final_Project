@@ -84,7 +84,7 @@ while True:
     Cr_median_spatial = cv2.medianBlur(Cr_buffer[2], 9)
     Cb_median_temporal = cv2.medianBlur(Cb_temp, 9)
     Cb_median_spatial = cv2.medianBlur(Cb_buffer[2], 9)
-    motion_mask = cv2.absdiff(Y_buffer[2], Y_temp) > 20 # if else bar to segment motion pixels from static pixels
+    motion_mask = cv2.absdiff(cv2.absdiff(cv2.GaussianBlur(Y_buffer[2], (5, 5), 0), cv2.GaussianBlur(Y_temp, (5, 5), 0))) > 20 # if else bar to segment motion pixels from static pixels
     Y_median = np.where(motion_mask, Y_median_spatial, Y_median_temporal)
     Cr_median = np.where(motion_mask, Cr_median_spatial, Cr_median_temporal)
     Cb_median = np.where(motion_mask, Cb_median_spatial, Cb_median_temporal)
@@ -117,21 +117,21 @@ while True:
 
     # ------------------------------------------------------------------------------------------
 
-    if frame_count == 50:
-        cv2.imwrite("check_frame.png", processed_frame)
-
-    #horiz stack frames to compare
+    """
+    # horiz stack frames to compare, used to output processed and original footage side by side for testing
+    # not need for final out but usefull for compasion testing, used to make dataset
     raw_upScale = cv2.resize(frame, (new_width, new_height), interpolation=cv2.INTER_CUBIC)
     cv2.putText(raw_upScale, "RAW", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
     cv2.putText(processed_frame, "RESTORED", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
     comparison = np.hstack([raw_upScale, processed_frame])
     out.write(comparison)
+    """
 
     # put restored frame back in video
-    #out.write(processed_frame)
+    out.write(processed_frame)
     frame_count += 1
 
-    # update percentage timer
+    # update percentage timer, video were taking long time to procress so this is console output to but sure everythin in processing fine
     if frame_count % 100 == 0:
         percent = (frame_count / total_frames) * 100
         print(f"Progress: {frame_count}/{total_frames} frames ({percent:.1f}%)")
